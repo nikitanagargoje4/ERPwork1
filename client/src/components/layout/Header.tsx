@@ -11,11 +11,46 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
   const { user, logout } = useAuthStore();
   const [, setLocation] = useLocation();
+
+  // Load profile photo from localStorage
+  useEffect(() => {
+    const loadProfilePhoto = () => {
+      const stored = localStorage.getItem('erp_user_profile');
+      if (stored) {
+        const profileData = JSON.parse(stored);
+        setProfilePhoto(profileData.profilePhoto || null);
+      }
+    };
+
+    loadProfilePhoto();
+
+    // Listen for storage changes to update profile photo when changed in ProfileSettings
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'erp_user_profile') {
+        loadProfilePhoto();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    
+    // Also listen for custom event when localStorage is updated in same tab
+    const handleProfileUpdate = () => {
+      loadProfilePhoto();
+    };
+    
+    window.addEventListener('profilePhotoUpdated', handleProfileUpdate);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('profilePhotoUpdated', handleProfileUpdate);
+    };
+  }, []);
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -149,10 +184,20 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
               className="flex items-center space-x-2 text-sm focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500"
               onClick={() => setUserMenuOpen(!userMenuOpen)}
             >
-              <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
-                <span className="text-xs font-medium text-gray-700">
-                  {user?.name.split(' ').map(n => n[0]).join('')}
-                </span>
+              <div className="h-8 w-8 rounded-full overflow-hidden shadow-sm">
+                {profilePhoto ? (
+                  <img
+                    src={profilePhoto}
+                    alt="Profile"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                    <span className="text-xs font-medium text-white">
+                      {user?.name.split(' ').map(n => n[0]).join('')}
+                    </span>
+                  </div>
+                )}
               </div>
               <span className="hidden md:flex flex-col items-start">
                 <span className="text-sm font-medium text-gray-900">{user?.name}</span>

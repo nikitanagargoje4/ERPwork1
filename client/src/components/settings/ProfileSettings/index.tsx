@@ -163,6 +163,9 @@ export function ProfileSettings() {
         setPreviewUrl(null);
         setSuccessMessage('Profile photo updated successfully!');
         setTimeout(() => setSuccessMessage(''), 3000);
+        
+        // Dispatch custom event to notify header of photo update
+        window.dispatchEvent(new CustomEvent('profilePhotoUpdated'));
       };
       reader.readAsDataURL(selectedFile);
     } catch (error) {
@@ -187,6 +190,9 @@ export function ProfileSettings() {
     setOriginalData(updatedProfileData);
     setSuccessMessage('Profile photo removed successfully!');
     setTimeout(() => setSuccessMessage(''), 3000);
+    
+    // Dispatch custom event to notify header of photo update
+    window.dispatchEvent(new CustomEvent('profilePhotoUpdated'));
   };
 
   return (
