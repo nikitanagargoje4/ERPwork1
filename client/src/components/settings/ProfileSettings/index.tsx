@@ -37,7 +37,7 @@ export function ProfileSettings() {
     const loadProfileFromServer = async () => {
       if (user?.email) {
         try {
-          const response = await fetch(`/api/user-profiles/${user.email}`);
+          const response = await fetch(`/api/user-profiles/${encodeURIComponent(user.email)}`);
           if (response.ok) {
             const serverProfileData = await response.json();
             setProfileData(serverProfileData);
@@ -106,7 +106,7 @@ export function ProfileSettings() {
     setIsLoading(true);
     try {
       // Save to server JSON file
-      const response = await fetch(`/api/user-profiles/${profileData.email}`, {
+      const response = await fetch(`/api/user-profiles/${encodeURIComponent(profileData.email)}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -115,7 +115,9 @@ export function ProfileSettings() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to save profile');
+        const errorText = await response.text();
+        console.error('Server response:', errorText);
+        throw new Error(`Failed to save profile: ${response.status}`);
       }
 
       const result = await response.json();
@@ -186,7 +188,7 @@ export function ProfileSettings() {
         };
         
         // Save to server JSON file
-        const response = await fetch(`/api/user-profiles/${profileData.email}`, {
+        const response = await fetch(`/api/user-profiles/${encodeURIComponent(profileData.email)}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -195,7 +197,9 @@ export function ProfileSettings() {
         });
 
         if (!response.ok) {
-          throw new Error('Failed to save profile photo');
+          const errorText = await response.text();
+          console.error('Server response:', errorText);
+          throw new Error(`Failed to save profile photo: ${response.status}`);
         }
         
         // Save to localStorage for immediate access
@@ -232,7 +236,7 @@ export function ProfileSettings() {
       };
       
       // Save to server JSON file
-      const response = await fetch(`/api/user-profiles/${profileData.email}`, {
+      const response = await fetch(`/api/user-profiles/${encodeURIComponent(profileData.email)}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -241,7 +245,9 @@ export function ProfileSettings() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to remove profile photo');
+        const errorText = await response.text();
+        console.error('Server response:', errorText);
+        throw new Error(`Failed to remove profile photo: ${response.status}`);
       }
       
       // Save to localStorage for immediate access
