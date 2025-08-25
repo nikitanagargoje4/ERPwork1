@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { readFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -53,8 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       parsedData.profiles[userEmail] = profileData;
       
       // Write back to file
-      const fs = require('fs');
-      fs.writeFileSync(profilesPath, JSON.stringify(parsedData, null, 2));
+      writeFileSync(profilesPath, JSON.stringify(parsedData, null, 2));
       
       res.json({ success: true, profile: profileData });
     } catch (error) {
