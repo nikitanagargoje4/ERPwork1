@@ -142,6 +142,10 @@ export function ProfileSettings() {
         updateUser(updatedUser);
       }
 
+      // Dispatch custom events to notify header of profile update
+      window.dispatchEvent(new CustomEvent('profilePhotoUpdated'));
+      window.dispatchEvent(new CustomEvent('profileDataUpdated'));
+
       setSuccessMessage('Profile updated successfully and saved to JSON file!');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {

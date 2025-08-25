@@ -24,9 +24,19 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
     const loadProfileData = () => {
       const stored = localStorage.getItem('erp_user_profile');
       if (stored) {
-        const profileData = JSON.parse(stored);
-        setProfilePhoto(profileData.profilePhoto || null);
-        setJobTitle(profileData.title || null);
+        try {
+          const profileData = JSON.parse(stored);
+          setProfilePhoto(profileData.profilePhoto || null);
+          setJobTitle(profileData.title || null);
+          console.log('Header loaded profile data:', { title: profileData.title, jobTitle: profileData.title }); // Debug log
+        } catch (error) {
+          console.error('Error parsing profile data:', error);
+          setProfilePhoto(null);
+          setJobTitle(null);
+        }
+      } else {
+        setProfilePhoto(null);
+        setJobTitle(null);
       }
     };
 
@@ -35,6 +45,7 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
     // Listen for storage changes to update profile data when changed in ProfileSettings
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'erp_user_profile') {
+        console.log('Storage change detected for erp_user_profile'); // Debug log
         loadProfileData();
       }
     };
@@ -43,14 +54,17 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
     
     // Also listen for custom event when localStorage is updated in same tab
     const handleProfileUpdate = () => {
+      console.log('Profile update event received'); // Debug log
       loadProfileData();
     };
     
     window.addEventListener('profilePhotoUpdated', handleProfileUpdate);
+    window.addEventListener('profileDataUpdated', handleProfileUpdate);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('profilePhotoUpdated', handleProfileUpdate);
+      window.removeEventListener('profileDataUpdated', handleProfileUpdate);
     };
   }, []);
 
