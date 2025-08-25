@@ -12,28 +12,30 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+  const [jobTitle, setJobTitle] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
   const { user, logout } = useAuthStore();
   const [, setLocation] = useLocation();
 
-  // Load profile photo from localStorage
+  // Load profile data from localStorage
   useEffect(() => {
-    const loadProfilePhoto = () => {
+    const loadProfileData = () => {
       const stored = localStorage.getItem('erp_user_profile');
       if (stored) {
         const profileData = JSON.parse(stored);
         setProfilePhoto(profileData.profilePhoto || null);
+        setJobTitle(profileData.title || null);
       }
     };
 
-    loadProfilePhoto();
+    loadProfileData();
 
-    // Listen for storage changes to update profile photo when changed in ProfileSettings
+    // Listen for storage changes to update profile data when changed in ProfileSettings
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'erp_user_profile') {
-        loadProfilePhoto();
+        loadProfileData();
       }
     };
 
@@ -41,7 +43,7 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
     
     // Also listen for custom event when localStorage is updated in same tab
     const handleProfileUpdate = () => {
-      loadProfilePhoto();
+      loadProfileData();
     };
     
     window.addEventListener('profilePhotoUpdated', handleProfileUpdate);
@@ -201,7 +203,7 @@ export function Header({ onMenuButtonClick }: HeaderProps) {
               </div>
               <span className="hidden md:flex flex-col items-start">
                 <span className="text-sm font-medium text-gray-900">{user?.name}</span>
-                <span className="text-xs text-gray-500">{user?.role}</span>
+                <span className="text-xs text-gray-500">{jobTitle || user?.role}</span>
               </span>
             </button>
 
