@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Camera, Mail, Phone, MapPin, User, Building, Calendar, Save, X } from 'lucide-react';
 import { useAuthStore } from '../../../stores/authStore';
 
@@ -31,6 +31,30 @@ export function ProfileSettings() {
 
   // Store original data for cancel functionality
   const [originalData, setOriginalData] = useState(profileData);
+
+  // Load profile data from server on component mount
+  useEffect(() => {
+    const loadProfileFromServer = async () => {
+      if (user?.email) {
+        try {
+          const response = await fetch(`/api/user-profiles/${user.email}`);
+          if (response.ok) {
+            const serverProfileData = await response.json();
+            setProfileData(serverProfileData);
+            setOriginalData(serverProfileData);
+            
+            // Also update localStorage for immediate access
+            const profileStorageKey = 'erp_user_profile';
+            localStorage.setItem(profileStorageKey, JSON.stringify(serverProfileData));
+          }
+        } catch (error) {
+          console.log('Profile not found on server, using default data');
+        }
+      }
+    };
+
+    loadProfileFromServer();
+  }, [user?.email]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -81,8 +105,20 @@ export function ProfileSettings() {
 
     setIsLoading(true);
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Save to server JSON file
+      const response = await fetch(`/api/user-profiles/${profileData.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(profileData)
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save profile');
+      }
+
+      const result = await response.json();
 
       // Update user in auth store and localStorage
       const updatedUser = {
@@ -91,7 +127,7 @@ export function ProfileSettings() {
         email: profileData.email
       };
 
-      // Save to localStorage (simulating JSON file storage)
+      // Save to localStorage for immediate access
       const profileStorageKey = 'erp_user_profile';
       localStorage.setItem(profileStorageKey, JSON.stringify(profileData));
       localStorage.setItem('erp_user', JSON.stringify(updatedUser));
@@ -104,7 +140,7 @@ export function ProfileSettings() {
         updateUser(updatedUser);
       }
 
-      setSuccessMessage('Profile updated successfully!');
+      setSuccessMessage('Profile updated successfully and saved to JSON file!');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {
       console.error('Error saving profile:', error);
@@ -140,19 +176,29 @@ export function ProfileSettings() {
 
     setIsLoading(true);
     try {
-      // Simulate file upload delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
       // Convert file to base64 and save to profile data
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const base64String = reader.result as string;
         const updatedProfileData = {
           ...profileData,
           profilePhoto: base64String
         };
         
-        // Save to localStorage (simulating JSON file storage)
+        // Save to server JSON file
+        const response = await fetch(`/api/user-profiles/${profileData.email}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(updatedProfileData)
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to save profile photo');
+        }
+        
+        // Save to localStorage for immediate access
         const profileStorageKey = 'erp_user_profile';
         localStorage.setItem(profileStorageKey, JSON.stringify(updatedProfileData));
         
@@ -161,7 +207,7 @@ export function ProfileSettings() {
         setShowUploadModal(false);
         setSelectedFile(null);
         setPreviewUrl(null);
-        setSuccessMessage('Profile photo updated successfully!');
+        setSuccessMessage('Profile photo updated and saved to JSON file successfully!');
         setTimeout(() => setSuccessMessage(''), 3000);
         
         // Dispatch custom event to notify header of photo update
@@ -177,22 +223,44 @@ export function ProfileSettings() {
   };
 
   // Handle photo removal
-  const handlePhotoRemove = () => {
-    const updatedProfileData = {
-      ...profileData,
-      profilePhoto: null
-    };
-    
-    const profileStorageKey = 'erp_user_profile';
-    localStorage.setItem(profileStorageKey, JSON.stringify(updatedProfileData));
-    
-    setProfileData(updatedProfileData);
-    setOriginalData(updatedProfileData);
-    setSuccessMessage('Profile photo removed successfully!');
-    setTimeout(() => setSuccessMessage(''), 3000);
-    
-    // Dispatch custom event to notify header of photo update
-    window.dispatchEvent(new CustomEvent('profilePhotoUpdated'));
+  const handlePhotoRemove = async () => {
+    setIsLoading(true);
+    try {
+      const updatedProfileData = {
+        ...profileData,
+        profilePhoto: null
+      };
+      
+      // Save to server JSON file
+      const response = await fetch(`/api/user-profiles/${profileData.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updatedProfileData)
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to remove profile photo');
+      }
+      
+      // Save to localStorage for immediate access
+      const profileStorageKey = 'erp_user_profile';
+      localStorage.setItem(profileStorageKey, JSON.stringify(updatedProfileData));
+      
+      setProfileData(updatedProfileData);
+      setOriginalData(updatedProfileData);
+      setSuccessMessage('Profile photo removed and saved to JSON file successfully!');
+      setTimeout(() => setSuccessMessage(''), 3000);
+      
+      // Dispatch custom event to notify header of photo update
+      window.dispatchEvent(new CustomEvent('profilePhotoUpdated'));
+    } catch (error) {
+      console.error('Error removing photo:', error);
+      setErrors({ submit: 'Failed to remove photo. Please try again.' });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

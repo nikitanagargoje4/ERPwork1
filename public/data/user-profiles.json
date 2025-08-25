@@ -1,0 +1,18 @@
+
+{
+  "profiles": {
+    "admin@example.com": {
+      "firstName": "Admin",
+      "lastName": "User", 
+      "email": "admin@example.com",
+      "phone": "+1 (555) 123-4567",
+      "title": "System Administrator",
+      "department": "Information Technology",
+      "location": "New York, NY",
+      "bio": "Experienced system administrator with expertise in ERP systems and team leadership.",
+      "role": "Administrator",
+      "profilePhoto": null,
+      "lastUpdated": "2024-01-01T00:00:00.000Z"
+    }
+  }
+}
